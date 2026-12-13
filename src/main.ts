@@ -1,4 +1,4 @@
-import { App, Editor, MarkdownView, Notice, Plugin, PluginSettingTab, Setting, TFile, WorkspaceLeaf } from 'obsidian';
+import { App, Editor, MarkdownView, Notice, Plugin, PluginSettingTab, TFile, WorkspaceLeaf } from 'obsidian';
 import { t } from './locales';
 
 interface AtozLiteSettings {
@@ -98,17 +98,13 @@ class AtozLiteSettingTab extends PluginSettingTab {
         super(app, plugin);
     }
 
-    display(): void {
-        this.containerEl.empty();
-        new Setting(this.containerEl)
-            .setName(t('settings.work.path.name'))
-            .setDesc(t('settings.work.path.desc'))
-            .addText((text) => text
-                .setPlaceholder(t('settings.work.path.placeholder'))
-                .setValue(this.plugin.settings.workFilePath)
-                .onChange(async (value) => {
-                    this.plugin.settings.workFilePath = value;
-                    await this.plugin.saveSettings();
-                }));
+    getSettingDefinitions() {
+        return [
+            {
+                name: t('settings.work.path.name'),
+                desc: t('settings.work.path.desc'),
+                control: { type: 'text' as const, key: 'workFilePath', placeholder: t('settings.work.path.placeholder') },
+            },
+        ];
     }
 }
