@@ -14,7 +14,7 @@ interface AtozLiteSettings {
 const DEFAULT_SETTINGS: AtozLiteSettings = {
     workFilePath: 'work.md',
     isCursorCenterEnabled: false,
-    symbolTrigger: '/',
+    symbolTrigger: '~',
     symbolLimit: 5,
     symbols: DEFAULT_SYMBOLS,
     recentSymbols: {},
@@ -171,7 +171,7 @@ class AtozLiteSettingTab extends PluginSettingTab {
                         desc: t('settings.symbols.trigger.desc'),
                         render: (setting: Setting) => {
                             setting.addText((text) => {
-                                text.setPlaceholder('/').setValue(this.plugin.settings.symbolTrigger);
+                                text.setPlaceholder('~').setValue(this.plugin.settings.symbolTrigger);
                                 text.inputEl.addEventListener('blur', () => {
                                     const trigger = text.getValue().trim();
                                     if (!trigger) {
