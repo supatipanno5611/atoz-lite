@@ -1,6 +1,6 @@
 # ATOZ Lite
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/supatipanno5611)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/dosakkhayo)
 
 ATOZ Lite is a small Obsidian plugin with only a few everyday editing commands. It is the lightweight version of [a to z](https://github.com/supatipanno5611/atoz).
 
