@@ -18,7 +18,7 @@ Set the work note path in the plugin settings (default: `work.md`).
 
 ### Symbols
 
-Type the trigger character (default: `~`) followed by a symbol's ID to get symbol suggestions. For example, `~...` inserts `…`. When only one suggestion is left, it is inserted right away. Symbols with a closing symbol are inserted as a pair with the cursor between them, or wrap the selection. Pressing Backspace between an empty pair deletes both. Edit the trigger, the number of suggestions and the symbol list in the plugin settings.
+Type the trigger character (default: `/`) followed by a symbol's ID to get symbol suggestions. For example, `/...` inserts `…`. When only one suggestion is left, it is inserted right away. Symbols with a closing symbol are inserted as a pair with the cursor between them, or wrap the selection. Pressing Backspace between an empty pair deletes both. Edit the trigger, the number of suggestions and the symbol list in the plugin settings.
 
 The plugin uses Korean UI text when Obsidian's interface language is Korean, and English otherwise.
 
