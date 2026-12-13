@@ -1,19 +1,32 @@
-import { App, Editor, MarkdownView, Notice, Plugin, PluginSettingTab, TFile, WorkspaceLeaf } from 'obsidian';
+import { App, Editor, MarkdownView, Notice, Plugin, PluginSettingTab, Setting, TFile, WorkspaceLeaf } from 'obsidian';
 import { t } from './locales';
+import { DEFAULT_SYMBOLS, handleSmartBackspace, SymbolItem, SymbolSuggestions } from './symbols';
 
 interface AtozLiteSettings {
     workFilePath: string;
+    isCursorCenterEnabled: boolean;
+    symbolTrigger: string;
+    symbolLimit: number;
+    symbols: SymbolItem[];
+    recentSymbols: Record<string, number>;
 }
 
 const DEFAULT_SETTINGS: AtozLiteSettings = {
     workFilePath: 'work.md',
+    isCursorCenterEnabled: false,
+    symbolTrigger: '~',
+    symbolLimit: 5,
+    symbols: DEFAULT_SYMBOLS,
+    recentSymbols: {},
 };
 
 export default class AtozLitePlugin extends Plugin {
     settings!: AtozLiteSettings;
+    private saveTimer: number | null = null;
 
     async onload() {
-        this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData() as Partial<AtozLiteSettings> | null);
+        // 기본값의 배열·객체를 설정에서 고쳐도 원본이 바뀌지 않도록 복사해 쓴다.
+        this.settings = Object.assign(structuredClone(DEFAULT_SETTINGS), await this.loadData() as Partial<AtozLiteSettings> | null);
         this.addSettingTab(new AtozLiteSettingTab(this.app, this));
 
         this.addRibbonIcon('lucide-file-pen', t('command.openWorkFile'), () => void this.openWorkFile());
@@ -22,10 +35,43 @@ export default class AtozLitePlugin extends Plugin {
         this.addCommand({ id: 'delete-line', name: t('command.deleteLine'), icon: 'lucide-trash-2', editorCallback: (editor) => deleteLine(editor) });
         this.addCommand({ id: 'copy-selection-or-line', name: t('command.copy'), icon: 'copy', editorCallback: (editor) => cutCopy(editor, false) });
         this.addCommand({ id: 'cut-selection-or-line', name: t('command.cut'), icon: 'lucide-scissors', editorCallback: (editor) => cutCopy(editor, true) });
+        this.addCommand({ id: 'toggle-cursor-center', name: t('command.toggleCursorCenter'), icon: 'lucide-align-vertical-justify-center', callback: () => void this.toggleCursorCenter() });
+
+        this.registerEvent(this.app.workspace.on('editor-change', (editor) => {
+            if (this.settings.isCursorCenterEnabled) scrollToCursorCenter(editor);
+        }));
+
+        this.registerEditorSuggest(new SymbolSuggestions(this));
+        this.registerDomEvent(document, 'keydown', (evt: KeyboardEvent) => handleSmartBackspace(this, evt), true);
+    }
+
+    onunload() {
+        if (this.saveTimer !== null) {
+            window.clearTimeout(this.saveTimer);
+            void this.saveSettings();
+        }
     }
 
     async saveSettings() {
         await this.saveData(this.settings);
+    }
+
+    debouncedSave() {
+        if (this.saveTimer !== null) window.clearTimeout(this.saveTimer);
+        this.saveTimer = window.setTimeout(() => {
+            this.saveTimer = null;
+            void this.saveSettings();
+        }, 500);
+    }
+
+    async toggleCursorCenter() {
+        this.settings.isCursorCenterEnabled = !this.settings.isCursorCenterEnabled;
+        await this.saveSettings();
+
+        if (this.settings.isCursorCenterEnabled) {
+            const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+            if (view) scrollToCursorCenter(view.editor);
+        }
     }
 
     // 작업 노트가 메인 영역에 이미 열려 있으면 그 탭으로, 아니면 새 탭에서 연다.
@@ -56,6 +102,12 @@ export default class AtozLitePlugin extends Plugin {
             new Notice(t('work.openFailed'));
         }
     }
+}
+
+// 커서가 화면 세로 중앙에 오도록 스크롤한다.
+function scrollToCursorCenter(editor: Editor) {
+    const cursor = editor.getCursor();
+    editor.scrollIntoView({ from: cursor, to: cursor }, true);
 }
 
 // 마지막 행이 아니면 다음 행과의 줄바꿈까지, 마지막 행이면 앞 행과의 줄바꿈부터 지운다.
@@ -104,6 +156,109 @@ class AtozLiteSettingTab extends PluginSettingTab {
                 name: t('settings.work.path.name'),
                 desc: t('settings.work.path.desc'),
                 control: { type: 'text' as const, key: 'workFilePath', placeholder: t('settings.work.path.placeholder') },
+            },
+            {
+                name: t('settings.cursorCenter.name'),
+                desc: t('settings.cursorCenter.desc'),
+                control: { type: 'toggle' as const, key: 'isCursorCenterEnabled' },
+            },
+            {
+                type: 'group' as const,
+                heading: t('settings.symbols.heading'),
+                items: [
+                    {
+                        name: t('settings.symbols.trigger.name'),
+                        desc: t('settings.symbols.trigger.desc'),
+                        render: (setting: Setting) => {
+                            setting.addText((text) => {
+                                text.setPlaceholder('~').setValue(this.plugin.settings.symbolTrigger);
+                                text.inputEl.addEventListener('blur', () => {
+                                    const trigger = text.getValue().trim();
+                                    if (!trigger) {
+                                        new Notice(t('settings.symbols.trigger.empty'));
+                                        text.setValue(DEFAULT_SETTINGS.symbolTrigger);
+                                        this.plugin.settings.symbolTrigger = DEFAULT_SETTINGS.symbolTrigger;
+                                    } else {
+                                        this.plugin.settings.symbolTrigger = trigger;
+                                    }
+                                    void this.plugin.saveSettings();
+                                });
+                            });
+                        },
+                    },
+                    {
+                        name: t('settings.symbols.limit.name'),
+                        desc: t('settings.symbols.limit.desc'),
+                        control: { type: 'number' as const, key: 'symbolLimit', min: 0 },
+                    },
+                    ...this.plugin.settings.symbols.flatMap((sym: SymbolItem, i: number) => [
+                        {
+                            name: `#${i + 1} id`,
+                            render: (setting: Setting) => {
+                                setting.addText((text) => text
+                                    .setPlaceholder('ID')
+                                    .setValue(sym.id)
+                                    .onChange((v) => {
+                                        this.plugin.settings.symbols[i]!.id = v;
+                                        this.plugin.debouncedSave();
+                                    })
+                                ).addExtraButton((btn) => btn
+                                    .setIcon('lucide-trash-2')
+                                    .setTooltip(t('settings.symbols.delete'))
+                                    .onClick(async () => {
+                                        this.plugin.settings.symbols.splice(i, 1);
+                                        await this.plugin.saveSettings();
+                                        this.update();
+                                    })
+                                );
+                            },
+                        },
+                        {
+                            name: t('settings.symbols.item', { index: i + 1 }),
+                            render: (setting: Setting) => {
+                                setting.addText((text) => text
+                                    .setPlaceholder(t('settings.symbols.placeholder'))
+                                    .setValue(sym.symbol)
+                                    .onChange((v) => {
+                                        this.plugin.settings.symbols[i]!.symbol = v;
+                                        this.plugin.debouncedSave();
+                                    })
+                                );
+                            },
+                        },
+                        {
+                            name: t('settings.symbols.closingItem', { index: i + 1 }),
+                            render: (setting: Setting) => {
+                                setting.addText((text) => text
+                                    .setPlaceholder(t('settings.symbols.closingPlaceholder'))
+                                    .setValue(sym.closing ?? '')
+                                    .onChange((v) => {
+                                        const closing = v.trim();
+                                        if (closing) {
+                                            this.plugin.settings.symbols[i]!.closing = closing;
+                                        } else {
+                                            delete this.plugin.settings.symbols[i]!.closing;
+                                        }
+                                        this.plugin.debouncedSave();
+                                    })
+                                );
+                            },
+                        },
+                    ]),
+                    {
+                        name: '',
+                        render: (setting: Setting) => {
+                            setting.addButton((btn) => btn
+                                .setButtonText(t('settings.symbols.add'))
+                                .onClick(async () => {
+                                    this.plugin.settings.symbols.push({ id: '', symbol: '' });
+                                    await this.plugin.saveSettings();
+                                    this.update();
+                                })
+                            );
+                        },
+                    },
+                ],
             },
         ];
     }

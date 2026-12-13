@@ -8,6 +8,21 @@ export const en = {
     'settings.work.path.placeholder': 'Example: work.md',
     'work.fileNotFound': 'File not found: {{path}}',
     'work.openFailed': 'Failed to open work note.',
+    'command.toggleCursorCenter': 'Toggle cursor centering',
+    'settings.cursorCenter.name': 'Cursor centering',
+    'settings.cursorCenter.desc': 'Keeps the cursor near the center of the screen while editing.',
+    'settings.symbols.heading': 'Symbols',
+    'settings.symbols.trigger.name': 'Symbol trigger character',
+    'settings.symbols.trigger.desc': 'Typing this character opens symbol suggestions.',
+    'settings.symbols.trigger.empty': 'The symbol trigger character cannot be empty. The default has been restored.',
+    'settings.symbols.limit.name': 'Symbol suggestion limit',
+    'settings.symbols.limit.desc': 'Maximum number of symbol suggestions to show.',
+    'settings.symbols.delete': 'Delete',
+    'settings.symbols.item': '#{{index}} symbol',
+    'settings.symbols.placeholder': 'Symbol',
+    'settings.symbols.closingItem': '#{{index}} closing symbol',
+    'settings.symbols.closingPlaceholder': 'Closing symbol (optional)',
+    'settings.symbols.add': 'Add symbol',
 };
 
 export type TranslationKey = keyof typeof en;

@@ -3,7 +3,7 @@
 	"name": "ATOZ Lite",
 	"version": "1.0.2",
 	"minAppVersion": "1.13.0",
-	"description": "Open a work note, delete the current line, and copy or cut the selection or current line.",
+	"description": "Open a work note, delete, copy or cut the current line, keep the cursor centered, and insert symbols.",
 	"author": "supatipanno5611",
 	"authorUrl": "https://github.com/supatipanno5611",
 	"fundingUrl": "https://ko-fi.com/dosakkhayo",

@@ -12,8 +12,13 @@ ATOZ Lite is a small Obsidian plugin with only a few everyday editing commands. 
 | Delete current line | Deletes the line the cursor is on. |
 | Copy selection or current line | Copies the selection. With nothing selected, copies the current line. |
 | Cut selection or current line | Cuts the selection. With nothing selected, cuts the current line. |
+| Toggle cursor centering | Turns cursor centering on or off. While it is on, the line you are editing stays near the vertical center of the screen. Also available in the settings. |
 
 Set the work note path in the plugin settings (default: `work.md`).
+
+### Symbols
+
+Type the trigger character (default: `~`) followed by a symbol's ID to get symbol suggestions. For example, `~...` inserts `…`. When only one suggestion is left, it is inserted right away. Symbols with a closing symbol are inserted as a pair with the cursor between them, or wrap the selection. Pressing Backspace between an empty pair deletes both. Edit the trigger, the number of suggestions and the symbol list in the plugin settings.
 
 The plugin uses Korean UI text when Obsidian's interface language is Korean, and English otherwise.
 
@@ -26,3 +31,5 @@ In Obsidian, open **Settings → Community plugins → Browse**, search for **AT
 ## License
 
 [MIT](LICENSE)
+
+The symbol suggestions include code adapted from [slash-snippets-plugin](https://github.com/echo-saurav/slash-snippets-plugin) by Saurav, used under the MIT License. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full license text.
