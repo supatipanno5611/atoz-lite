@@ -27,6 +27,7 @@ export default tseslint.config(
 		"dist",
 		"esbuild.config.mjs",
 		"eslint.config.js",
+		"release.mjs",
 		"version-bump.mjs",
 		"versions.json",
 		"main.js",

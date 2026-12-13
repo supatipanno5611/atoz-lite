@@ -1,7 +1,7 @@
 {
 	"id": "atoz-lite",
 	"name": "ATOZ Lite",
-	"version": "1.0.0",
+	"version": "0.0.0",
 	"minAppVersion": "1.16.0",
 	"description": "ATOZ Lite 플러그인입니다.",
 	"author": "supatipanno",
