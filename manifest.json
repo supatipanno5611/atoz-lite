@@ -2,9 +2,10 @@
 	"id": "atoz-lite",
 	"name": "ATOZ Lite",
 	"version": "0.0.0",
-	"minAppVersion": "1.16.0",
-	"description": "ATOZ Lite 플러그인입니다.",
-	"author": "supatipanno",
+	"minAppVersion": "1.13.0",
+	"description": "Open a work note, delete the current line, and copy or cut the selection or current line.",
+	"author": "supatipanno5611",
 	"authorUrl": "https://github.com/supatipanno5611",
+	"fundingUrl": "https://buymeacoffee.com/supatipanno5611",
 	"isDesktopOnly": false
 }
