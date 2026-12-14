@@ -10,8 +10,8 @@ export interface SymbolItem {
 }
 
 export const DEFAULT_SYMBOLS: SymbolItem[] = [
-    { id: '"', symbol: '"', closing: '"' },
-    { id: "'", symbol: "'", closing: "'" },
+    { id: '"', symbol: '“', closing: '”' },
+    { id: "'", symbol: '‘', closing: '’' },
     { id: '...', symbol: '…' },
     { id: '-', symbol: '—' },
     { id: ',', symbol: '‚' },
