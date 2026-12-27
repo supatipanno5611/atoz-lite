@@ -12,6 +12,8 @@ ATOZ Lite is a small Obsidian plugin with only a few everyday editing commands. 
 | Delete current line | Deletes the line the cursor is on. |
 | Copy selection or current line | Copies the selection. With nothing selected, copies the current line. |
 | Cut selection or current line | Cuts the selection. With nothing selected, cuts the current line. |
+| Move cursor to start of note | Moves the cursor to the very beginning of the current note. |
+| Move cursor to end of note | Moves the cursor to the very end of the current note. |
 | Toggle cursor centering | Turns cursor centering on or off. While it is on, the line you are editing stays near the vertical center of the screen. Also available in the settings. |
 
 Set the work note path in the plugin settings (default: `work.md`).

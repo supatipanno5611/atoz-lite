@@ -5,6 +5,8 @@ export const ko: Record<TranslationKey, string> = {
     'command.deleteLine': '현재 행 삭제',
     'command.copy': '선택 영역 또는 현재 행 복사',
     'command.cut': '선택 영역 또는 현재 행 잘라내기',
+    'command.goToNoteStart': '노트 맨 앞으로 커서 이동',
+    'command.goToNoteEnd': '노트 맨 뒤로 커서 이동',
     'settings.work.path.name': '작업 노트 경로',
     'settings.work.path.desc': '작업 노트 명령에서 사용할 보관소 기준 경로입니다.',
     'settings.work.path.placeholder': '예: work.md',

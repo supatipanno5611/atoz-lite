@@ -35,6 +35,8 @@ export default class AtozLitePlugin extends Plugin {
         this.addCommand({ id: 'delete-line', name: t('command.deleteLine'), icon: 'lucide-trash-2', editorCallback: (editor) => deleteLine(editor) });
         this.addCommand({ id: 'copy-selection-or-line', name: t('command.copy'), icon: 'copy', editorCallback: (editor) => cutCopy(editor, false) });
         this.addCommand({ id: 'cut-selection-or-line', name: t('command.cut'), icon: 'lucide-scissors', editorCallback: (editor) => cutCopy(editor, true) });
+        this.addCommand({ id: 'go-to-note-start', name: t('command.goToNoteStart'), icon: 'lucide-arrow-up-to-line', editorCallback: (editor) => editor.exec('goStart') });
+        this.addCommand({ id: 'go-to-note-end', name: t('command.goToNoteEnd'), icon: 'lucide-arrow-down-to-line', editorCallback: (editor) => editor.exec('goEnd') });
         this.addCommand({ id: 'toggle-cursor-center', name: t('command.toggleCursorCenter'), icon: 'lucide-align-vertical-justify-center', callback: () => void this.toggleCursorCenter() });
 
         this.registerEvent(this.app.workspace.on('editor-change', (editor) => {
