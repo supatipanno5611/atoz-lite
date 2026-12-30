@@ -1,7 +1,7 @@
 {
 	"id": "atoz-lite",
 	"name": "ATOZ Lite",
-	"version": "1.2.0",
+	"version": "1.3.0",
 	"minAppVersion": "1.13.0",
 	"description": "Open a work note, delete, copy or cut the current line, keep the cursor centered, focus the main editor, save and compare note versions, and insert symbols.",
 	"author": "supatipanno5611",
