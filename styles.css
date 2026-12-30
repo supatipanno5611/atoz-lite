@@ -1,0 +1,159 @@
+.atoz-lite-version-stamp {
+    font-size: var(--font-ui-smaller);
+    color: var(--text-muted);
+}
+
+.atoz-lite-version-diff {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    user-select: text;
+}
+
+.atoz-lite-version-diff-header {
+    flex: 0 0 auto;
+    padding: var(--size-4-4) var(--size-4-4) var(--size-4-3);
+    border-bottom: 1px solid var(--background-modifier-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-4-2);
+}
+
+.atoz-lite-version-diff-panes {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+}
+
+.atoz-lite-version-diff-list {
+    flex: 0 0 14em;
+    overflow-y: auto;
+    padding: var(--size-4-2);
+    border-right: 1px solid var(--background-modifier-border);
+    user-select: none;
+}
+
+.atoz-lite-version-diff.is-list-toggled .atoz-lite-version-diff-list {
+    display: none;
+}
+
+.atoz-lite-version-diff-row {
+    padding: var(--size-4-1) var(--size-4-2);
+    border-radius: var(--radius-s);
+    cursor: pointer;
+}
+
+.atoz-lite-version-diff-row:hover {
+    background-color: var(--background-modifier-hover);
+}
+
+.atoz-lite-version-diff-row.is-active {
+    background-color: var(--background-modifier-active-hover);
+}
+
+.atoz-lite-version-diff-rename {
+    width: 100%;
+}
+
+.atoz-lite-version-diff-row.is-before {
+    box-shadow: inset 2px 0 0 var(--text-faint);
+}
+
+.atoz-lite-version-diff-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-y: auto;
+    padding: var(--size-4-3) var(--size-4-4) var(--size-4-4);
+}
+
+@container (max-width: 560px) {
+    .atoz-lite-version-diff-list {
+        display: none;
+        position: absolute;
+        inset: 0 auto 0 0;
+        z-index: 1;
+        width: min(18em, 85%);
+        background-color: var(--background-secondary);
+        box-shadow: var(--shadow-s);
+    }
+
+    .atoz-lite-version-diff.is-list-toggled .atoz-lite-version-diff-list {
+        display: block;
+    }
+}
+
+.atoz-lite-version-diff-source {
+    font-size: var(--font-ui-smaller);
+    color: var(--text-muted);
+}
+
+.atoz-lite-version-diff-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--size-2-2);
+}
+
+.atoz-lite-version-diff-controls .clickable-icon {
+    flex-shrink: 0;
+}
+
+.atoz-lite-version-diff-label {
+    min-width: 0;
+    max-width: 14em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.atoz-lite-version-diff-sep {
+    color: var(--text-faint);
+    padding: 0 var(--size-2-1);
+}
+
+.atoz-lite-version-diff-empty {
+    color: var(--text-muted);
+}
+
+.atoz-lite-version-diff-block {
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: var(--size-4-3);
+    line-height: var(--line-height-normal);
+}
+
+.atoz-lite-version-diff-same {
+    color: var(--text-muted);
+}
+
+.atoz-lite-version-diff-block.atoz-lite-version-diff-move {
+    background-color: var(--background-modifier-hover);
+    border-radius: var(--radius-s);
+}
+
+.atoz-lite-version-diff-block .atoz-lite-version-diff-del {
+    background-color: rgba(var(--color-red-rgb), 0.18);
+    text-decoration: line-through;
+    text-decoration-color: rgba(var(--color-red-rgb), 0.8);
+    border-radius: var(--radius-s);
+}
+
+.atoz-lite-version-diff-block .atoz-lite-version-diff-add {
+    background-color: rgba(var(--color-green-rgb), 0.18);
+    border-radius: var(--radius-s);
+}
+
+.atoz-lite-version-diff-tag {
+    font-size: var(--font-ui-smaller);
+    color: var(--text-accent);
+    margin-right: var(--size-4-2);
+}
+
+.atoz-lite-version-diff-gap {
+    font-size: var(--font-ui-smaller);
+    color: var(--text-faint);
+    text-align: center;
+    margin-bottom: var(--size-4-3);
+}

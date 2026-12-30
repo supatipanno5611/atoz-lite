@@ -1,6 +1,7 @@
 import { App, Editor, MarkdownView, Notice, Plugin, PluginSettingTab, Setting, TFile, WorkspaceLeaf } from 'obsidian';
 import { t } from './locales';
 import { DEFAULT_SYMBOLS, handleSmartBackspace, SymbolItem, SymbolSuggestions } from './symbols';
+import { VersionManagerFeature } from './versionManager';
 
 interface AtozLiteSettings {
     workFilePath: string;
@@ -9,6 +10,7 @@ interface AtozLiteSettings {
     symbolLimit: number;
     symbols: SymbolItem[];
     recentSymbols: Record<string, number>;
+    versionFolder: string;
 }
 
 const DEFAULT_SETTINGS: AtozLiteSettings = {
@@ -18,10 +20,12 @@ const DEFAULT_SETTINGS: AtozLiteSettings = {
     symbolLimit: 5,
     symbols: DEFAULT_SYMBOLS,
     recentSymbols: {},
+    versionFolder: '',
 };
 
 export default class AtozLitePlugin extends Plugin {
     settings!: AtozLiteSettings;
+    versionManager!: VersionManagerFeature;
     private saveTimer: number | null = null;
 
     async onload() {
@@ -38,6 +42,10 @@ export default class AtozLitePlugin extends Plugin {
         this.addCommand({ id: 'go-to-note-start', name: t('command.goToNoteStart'), icon: 'lucide-arrow-up-to-line', editorCallback: (editor) => editor.exec('goStart') });
         this.addCommand({ id: 'go-to-note-end', name: t('command.goToNoteEnd'), icon: 'lucide-arrow-down-to-line', editorCallback: (editor) => editor.exec('goEnd') });
         this.addCommand({ id: 'toggle-cursor-center', name: t('command.toggleCursorCenter'), icon: 'lucide-align-vertical-justify-center', callback: () => void this.toggleCursorCenter() });
+        this.addCommand({ id: 'focus-main-editor', name: t('command.focusMainEditor'), icon: 'lucide-text-cursor', callback: () => void this.focusMainEditor() });
+
+        this.versionManager = new VersionManagerFeature(this);
+        this.versionManager.install();
 
         this.registerEvent(this.app.workspace.on('editor-change', (editor) => {
             if (this.settings.isCursorCenterEnabled) scrollToCursorCenter(editor);
@@ -76,6 +84,25 @@ export default class AtozLitePlugin extends Plugin {
         }
     }
 
+    // 메인 영역에서 가장 최근에 쓴 노트의 편집기로 커서를 옮긴다. 열린 노트가 없으면 작업 노트를 연다.
+    async focusMainEditor(): Promise<void> {
+        const { workspace } = this.app;
+
+        const rootLeaves: WorkspaceLeaf[] = [];
+        workspace.iterateRootLeaves((leaf) => {
+            if (leaf.view instanceof MarkdownView && leaf.view.file) rootLeaves.push(leaf);
+        });
+
+        const target = rootLeaves.sort((a, b) => getActiveTime(b) - getActiveTime(a))[0];
+        if (!target) {
+            await this.openWorkFile();
+            return;
+        }
+
+        workspace.setActiveLeaf(target, { focus: true });
+        if (target.view instanceof MarkdownView) target.view.editor.focus();
+    }
+
     // 작업 노트가 메인 영역에 이미 열려 있으면 그 탭으로, 아니면 새 탭에서 연다.
     async openWorkFile(): Promise<void> {
         const { workspace, vault } = this.app;
@@ -104,6 +131,11 @@ export default class AtozLitePlugin extends Plugin {
             new Notice(t('work.openFailed'));
         }
     }
+}
+
+// 탭을 마지막으로 활성화한 시각. 공개 API가 아니어서 없으면 0으로 본다.
+function getActiveTime(leaf: WorkspaceLeaf): number {
+    return (leaf as WorkspaceLeaf & { activeTime?: number }).activeTime ?? 0;
 }
 
 // 커서가 화면 세로 중앙에 오도록 스크롤한다.
@@ -163,6 +195,17 @@ class AtozLiteSettingTab extends PluginSettingTab {
                 name: t('settings.cursorCenter.name'),
                 desc: t('settings.cursorCenter.desc'),
                 control: { type: 'toggle' as const, key: 'isCursorCenterEnabled' },
+            },
+            {
+                type: 'group' as const,
+                heading: t('settings.version.heading'),
+                items: [
+                    {
+                        name: t('settings.version.folder.name'),
+                        desc: t('settings.version.folder.desc'),
+                        control: { type: 'text' as const, key: 'versionFolder', placeholder: t('settings.version.folder.placeholder') },
+                    },
+                ],
             },
             {
                 type: 'group' as const,

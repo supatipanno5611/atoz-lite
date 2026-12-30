@@ -65,6 +65,7 @@ jobs:
           subject-path: |
             main.js
             manifest.json
+            styles.css
 
       - name: Write release notes
         run: |
@@ -89,6 +90,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             main.js \
             manifest.json \
+            styles.css \
             --verify-tag \
             --notes-file release-notes.md \
             --title "$GITHUB_REF_NAME"
